@@ -29,18 +29,18 @@ ipno=$(ifconfig "${NET_DEVICE-ens160}" | grep 'inet' | \
 group="icd"
 shell="/bin/bash"
 logfile="AutoCreateUser.log"
-date >>$logfile
+date >>"$logfile"
 stat_create=0 stat_skip=0 stat_exists=0
 
 for email in $(<$emaillst); do
-	echo --- >>$logfile
+	echo --- >>"$logfile"
 	username=$(echo "$email" | cut -d@ -f1)
 	if [[ -z "$username" ]]; then
-		echo "Empty line skipped" >>$logfile
+		echo "Empty line skipped" >>"$logfile"
 		continue
 	fi
 	if [[ ${username:0:1} = "*" ]]; then
-		echo "User $username skipped" >>$logfile
+		echo "User $username skipped" >>"$logfile"
 		: "$((stat_skip++))" # TODO: look for better looking, POSIX compatible syntax
 		continue
 	fi
@@ -48,7 +48,7 @@ for email in $(<$emaillst); do
 		username="vgustd."$username;
 	fi
 	if id -u "$username" >/dev/null 2>&1; then
-		echo "User $username already exists" >>$logfile
+		echo "User $username already exists" >>"$logfile"
 		: "$((stat_exists++))" # TODO: look for better looking, POSIX compatible syntax
 		continue
 	fi
@@ -63,7 +63,7 @@ for email in $(<$emaillst); do
 	else
 		home_mount="/"
 	fi
-	cat >>$logfile <<EOL
+	cat >>"$logfile" <<EOL
 User account $username:$group created.
 Password: $pw
 Home directory: $homedir
@@ -71,8 +71,8 @@ Shell: $shell
 EOL
 	if [ "${APPLY_QUOTA=yes}" ]; then
 		sudo xfs_quota -x -c "limit ${QUOTA_LIMIT_STRING- bsoft=23g bhard=25g} $username" "$home_mount"
-		sudo xfs_quota -x -c "report -bih" "$home_mount" | grep "$username" >>$logfile
-		echo Quota set for $username.  >>$logfile
+		sudo xfs_quota -x -c "report -bih" "$home_mount" | grep "$username" >>"$logfile"
+		echo "Quota set for $username."  >>"$logfile"
 	 fi
 	: "${HOSTNAME=$(hostname)}"
 
@@ -81,12 +81,12 @@ EOL
 	# Is there a better way than to source this? We only need PRETTY_NAME
 	test -e /etc/os-release && . /etc/os-release
 
-	echo "Account setup complete. Sending email to ${email}..." >>$logfile
+	echo "Account setup complete. Sending email to ${email}..." >>"$logfile"
 	# TODO find a diffrent flay that allows to set the name without place_holder@vgu.edu.vn
 	mail -s "user account on VGU $short_hostname server" -b "${BCC_LIST-son.nt@vgu.edu.vn}" -r "$HOSTNAME Automatic Email <place_holder@vgu.edu.vn>" "$email" >/dev/null <<EOF
 This email is automatically generated.
 
-A user account has been created for you on VGU's server for the $short_hostname EDA tools. The $short_hostname server is a Linux machine running ${PRETTY_NAME-AlmaLinux (most likely)}. You can use Secure Shell (ssh) to connect to the server from the internal VGU network. If you are outside VGU, you first need to connect to the VGU VPN (contact your supervisor if you haven't heard anything about this, they should be able to get you an account).
+A user account has been created for you on VGU's server for the $short_hostname EDA tools. The $short_hostname server is a Linux machine running ${PRETTY_NAME-AlmaLinux (most likely)}. You can use Secure Shell (ssh) to connect to the server from the internal VGU staff or the wired LAN network. If you are connecting via the student/guest network or are outside VGU, you will need to use to the VGU Fortinet VPN. Contact your supervisor if you haven't heard anything about this, they should be able to get you an account. Those who are adversed to install the official client may choose to connect via the OpenConnect or OpenFortiVPN client as free-licensed alternatives.
 
 The IP address of the Cadence server is:
 	$ipno
@@ -115,7 +115,7 @@ EOF
 
 	sleep 1
 done
-echo +++ >>$logfile
+echo +++ >>"$logfile"
 
 echo "Created ${stat_create} user(s), ${stat_exists} laready exists, skipped ${stat_skip}."
 exit 0
