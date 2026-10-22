@@ -83,6 +83,7 @@ EOL
 
 	echo "Account setup complete. Sending email to ${email}..." >>"$logfile"
 	# TODO find a diffrent flay that allows to set the name without place_holder@vgu.edu.vn
+	# mail takes a whole 4-ish seconds to send an email synchronously, so `-S sendwait` might not be ideaL...
 	mail -s "user account on VGU $short_hostname server" -b "${BCC_LIST-son.nt@vgu.edu.vn}" -r "$HOSTNAME Automatic Email <place_holder@vgu.edu.vn>" "$email" >/dev/null <<EOF
 This email is automatically generated.
 
@@ -113,7 +114,7 @@ EOF
 	echo "User $username created. Email sent to $email."
 	: "$((stat_create++))" # TODO: look for better looking, POSIX compatible syntax
 
-	sleep 1
+	sleep 0.75 # sanity/emotional support delay so google don't drop email in massive (40+) lists
 done
 echo +++ >>"$logfile"
 
