@@ -53,7 +53,7 @@ for email in $(<$emaillst); do
 		continue
 	fi
 	homedir="/home/$username"
-	pw=$(head /dev/urandom | tr -dc 'A-Za-z0-9!"#$%&'\''()*+,-./:;<=>?@[\]^_`{|}~' | head -c 12)
+	pw="$(head /dev/urandom | tr -dc 'A-Za-z0-9!"#$%&'\''()*+,-./:;<=>?@[\]^_`{|}~' | head -c 12)"
 	sudo useradd -g "$group" -s "$shell" -d "$homedir" -m "$username"
 	echo "$username:$pw" | sudo chpasswd
 	sudo chage -d 0 "$username"
@@ -101,9 +101,9 @@ Uppon you first successfull login with the above credentials, you will be asked 
 	2. type your new password, [Enter]
 	3. type your new password again, [Enter]
 
-Please do not share your account and/or password with anybody else. Any VGU user who has a legitimate need to use the EDA tools will be able to get a personal user account.
+Please note down your password somewhere, either digitally or physically; and do not share your account and/or password with anybody else. Any VGU user who has a legitimate need to use the EDA tools will be able to get a personal user account.
 
-As an alternative solution for providing a remote desktop on your local computer display, X2Go has been installed and configured on the server. In order to use X2Go, you need to install an X2Go client program on your local computer. Although various desktop managers are available on the Synopsys server (KDE, GNOME, Xfce, MATE, Cinnamon, LXQt), it is recommended to use Xfce with X2Go. Xfce is a lightweight desktop environment which is fast and low on system resources, while still being user friendly.
+As a solution for providing a remote desktop on your local computer display, X2Go has been installed and configured on the server. In order to use X2Go, you need to install an X2Go client program on your local computer. Although various desktop managers are available on the Synopsys server (KDE, GNOME, Xfce, MATE, Cinnamon, LXQt), it is recommended to use Xfce with X2Go. Xfce is a lightweight desktop environment which is fast and low on system resources, while still being user friendly.
 
 If you have some knowledge of UNIX/Linux networking and the X Window system, you can set up the use of X11 GUI applications on the remote Synopsys server yourself, by tunnelling the X11 data over the ssh connection. Plain "ssh -X" tunnelling is generally not recommended on non-wired connections, since the X11 traffic will be uncompressed and eating up quite a bit of bandwidth. X2Go does this compression automatically. There are a number of X Server programs for Windows for you to direct your X11 trafic into, such as Xming or Cygwin/X. Although Xming is a good product, recent versions are not free anymore and the licensing is not clear. Cygwin/X or other, similar alternatives are therefore suggested.
 
